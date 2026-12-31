@@ -4,10 +4,10 @@ When an external monitor with several inputs is switched away from your Mac, mac
 
 `display-follow` watches each external monitor's **active input over DDC/CI** and, by default:
 
-- **Monitor switched to another input:** turns the external display off in software, as if it were unplugged, so macOS moves every window to the laptop screen.
-- **Monitor switched back to the Mac:** turns the display back on, and macOS moves the windows back.
+- **Monitor switched to another input:** mirrors the external display onto the laptop screen, so every window gathers there. The Mac keeps sending a signal, so the monitor can still find it.
+- **Monitor switched back to the Mac:** stops mirroring, and the monitor is a separate display again.
 
-Each monitor can instead be mirrored onto the laptop screen, or left alone, and can run your own commands on each switch.
+Each monitor can instead be turned off in software, or left alone, and can run your own commands on each switch.
 
 It runs as a `launchd` login item and checks the monitors once a second. Each external monitor is followed on its own.
 
@@ -61,7 +61,7 @@ To cut a release, set the version in `Sources/DisplayFollowCore/Version.swift`, 
     {
       "name" : "MSI MAG322UPF", "vendor" : 13929, "model" : 19911, "serial" : 16843009,
       "macInput" : 17,
-      "action" : "disable",
+      "action" : "mirror",
       "onAway" : "osascript -e 'set volume output muted true'",
       "onBack" : "osascript -e 'set volume output muted false'"
     }
@@ -76,8 +76,8 @@ To cut a release, set the version in `Sources/DisplayFollowCore/Version.swift`, 
 - `ddcLossTimeout`: seconds without a DDC reply after which a monitor that was turned off is turned back on (for example, when it was powered off). `0` disables this.
 - `macInput`: the input value the monitor reports while showing this Mac. Run `setup` again if you move the Mac to another port; it keeps the monitor's `action` and hooks.
 - `action`: what to do while the monitor shows another input.
-  - `disable` (default): turn the display off in software; windows move to the remaining displays.
-  - `mirror`: mirror it onto the built-in display (or another active one); windows gather there. Window positions on the external display are not restored afterwards.
+  - `mirror` (default): mirror it onto the built-in display (or another active one); windows gather there. The Mac's signal stays on, so if the other source goes away, a monitor with auto input-select comes back to the Mac by itself. Window positions on the external display are not restored afterwards.
+  - `disable`: turn the display off in software, as if it were unplugged; windows move to the remaining displays, and macOS moves them back afterwards. This also cuts the Mac's signal: if the other source goes away, the monitor has nothing to switch to and the display stays off until you select the Mac's input on the monitor, or the Mac or its displays next wake.
   - `none`: leave the display alone and only run the hooks. Works with the laptop lid closed.
 - `onAway` / `onBack` (optional): shell commands run with `/bin/sh -c` after the monitor switches away from or back to the Mac. They get `DISPLAY_FOLLOW_EVENT` (`away`/`back`), `DISPLAY_FOLLOW_MONITOR`, `DISPLAY_FOLLOW_PORT` and `DISPLAY_FOLLOW_INPUT`. The watcher doesn't wait for them; non-zero exits are logged.
 

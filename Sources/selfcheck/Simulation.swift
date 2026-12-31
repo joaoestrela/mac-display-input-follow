@@ -194,7 +194,8 @@ func simulationChecks() {
         fake.display.online = false
         fake.display.input = 15
         var config = Config()
-        config.monitors = [MonitorConfig(FakeSystem.msi, macInput: 17)]
+        config.monitors = [MonitorConfig(name: FakeSystem.msi.name, vendor: FakeSystem.msi.vendor, model: FakeSystem.msi.model,
+                                         serial: FakeSystem.msi.serial, macInput: 17, action: .disable)]
         let w = Watcher(system: fake, config: config)
         run(w, fake, seconds: 5)
         check(fake.actions.isEmpty && fake.state.off == ["dispext1": 3], "sim: unrecorded off display is adopted")
@@ -288,6 +289,16 @@ func simulationChecks() {
         run(w, fake, seconds: 120)
         let tries = fake.actions.filter { $0 == "off 3" }.count
         check(tries >= 4 && tries <= 8, "sim: failing disable backs off (\(tries) tries in 2 minutes)")
+    }
+    do {  // `action` changed from disable to mirror while the display is off: turn it on, then mirror it
+        let (w, fake) = simulation()
+        fake.display.input = 15
+        run(w, fake, seconds: 3)
+        w.config.monitors[0].action = .mirror
+        run(w, fake, seconds: 4)
+        check(fake.actions == ["off 3", "on 3"] && fake.display.online, "sim: off display turned on once set to mirror")
+        run(w, fake, seconds: 20)
+        check(fake.actions == ["off 3", "on 3", "mirror 3 onto 1"], "sim: then mirrored")
     }
     do {  // mirroring away and back, with hooks
         let (w, fake) = simulation(action: .mirror, hooks: true)

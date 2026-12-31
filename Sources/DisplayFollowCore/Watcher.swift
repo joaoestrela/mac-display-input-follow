@@ -356,6 +356,12 @@ public final class Watcher {
         if input != nil { state.lastReply = now }
         if silent, input == nil, now >= state.nextSilentRead { state.nextSilentRead = now.addingTimeInterval(silentReadInterval) }
 
+        // Turned off, but `action` has since been changed to one that keeps displays on.
+        if !online, state.away == .off, monitor.action != .disable {
+            restoreDisplay(&state, port: port, reason: "action is now \(monitor.action.rawValue)")
+            return
+        }
+
         // Off: decide whether it has to come back on. A display found off that this run did not turn off
         // (state lost, a restart in the middle of a change, a change reported as failed that happened anyway)
         // is followed like one it did.

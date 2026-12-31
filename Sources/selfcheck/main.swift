@@ -79,7 +79,7 @@ check(defaults?.interval == 1 && defaults?.confirmReads == 2 && defaults?.wakeGr
 let withHooks = try? Config.decode(Data(#"{"monitors":[{"name":"M","vendor":1,"model":2,"serial":3,"macInput":17,"action":"mirror","onAway":"echo away"}]}"#.utf8))
 check(withHooks?.monitors.first?.action == .mirror && withHooks?.monitors.first?.onAway == "echo away", "decodes action and hook")
 let plain = try? Config.decode(Data(#"{"monitors":[{"name":"M","vendor":1,"model":2,"serial":3,"macInput":17}]}"#.utf8))
-check(plain?.monitors.first?.action == .disable && plain?.monitors.first?.onBack == nil, "action defaults to disable")
+check(plain?.monitors.first?.action == .mirror && plain?.monitors.first?.onBack == nil, "action defaults to mirror")
 check((try? Config.decode(Data(#"{"monitors":[{"name":"M","vendor":1,"model":2,"serial":3,"macInput":17,"action":"explode"}]}"#.utf8))) == nil,
       "rejects unknown action")
 var keep = Config()
